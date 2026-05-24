@@ -470,3 +470,39 @@ Marqué task #8 (invocar writing-plans) completada. La skill `writing-plans` req
 Elección de modo de ejecución: **Subagent-Driven**. Invoqué la skill `superpowers:subagent-driven-development` para configurar el flujo (subagente fresco por tarea + revisión de dos etapas entre tareas).
 
 - Actualizado `promts-ARP.md` (este archivo) con el turno 14.
+
+---
+
+## Prompt 15 (decisiones de setup vía AskUserQuestion + ejecución autónoma)
+
+```text
+Branching: "Feature branch en este checkout (recomendado)"
+Pre-commits: "Commit spec + plan + memorias antes de Task 1 (recomendado)"
+Scope ejecución: "Las 5 fases seguidas, sin pausas entre tareas (recomendado por la skill)"
+```
+
+### Respuesta 15
+
+Ejecuté las 47 tareas del plan en modo subagent-driven (implementer + 2 revisores por tarea), sin pausas, sobre la rama `feat/add-candidate`. Resumen:
+
+**Setup:** rama `feat/add-candidate` creada desde `main`; commit inicial del dossier de diseño (spec + plan + README + standards + CLAUDE.md + promts-ARP).
+
+**Phase 1 — DB (2 tareas):** schema Prisma (Candidate/Education/WorkExperience/CandidateCv + User preservado) + migración `init`.
+
+**Phase 2 — Backend (16 tareas):** deps, env loader (zod+dotenv-expand), errors tipados, logger, file-storage (UUID+traversal guard), zod schemas, asyncHandler, error-handler, prisma singleton, upload middleware (multer+file-type magic bytes), test DB infra, repository (integración), service (con rollback de fichero), controller, routes+app+index (PORT→env), cobertura Jest 90/90/90/90. Resultado: 90 unit + 18 integración, cobertura 99/92.4/97.9/100.
+
+**Phase 3 — Frontend (17 tareas):** deps+CRACO+Tailwind, i18n ES/EN, API client+MSW, zod mirror+helpers, UI primitives, Toast, ConfirmDialog, Pagination, LanguageSwitcher, Education/WorkExperience list fields, CvUploadField, CandidateForm, CandidatesTable, DashboardLayout, 4 páginas, App routing, cobertura 90/90/90/90. Resultado: 111 tests, cobertura 99.5/92.4/100/100.
+
+**Phase 4 — E2E (6 tareas):** bootstrap Playwright, helpers (resetDb+i18n), fixtures, happy path, validación+CV, delete-cancel+paginación+idioma. Resultado: 8/8 verde contra servidores reales (backend+frontend+LTIdb_e2e).
+
+**Phase 5 — Docs + verificación (6 tareas):** `package.json` raíz con scripts de orquestación, `docs/data-model.md`, `docs/api-spec.yml` (OpenAPI lint 0 errores), refresco de standards, README "Cómo correr todo", verificación final del DoD.
+
+**Decisiones técnicas notables durante la ejecución** (pineos por compatibilidad con TS 4.9.5): zod v3.23.8, @hookform/resolvers v3.10, i18next v23, react-i18next v14, tailwindcss v3, file-type v16. Uso de `crypto.randomUUID()` en lugar de `uuid` (luego se eliminó la dep no usada). Fix de `Object.setPrototypeOf` en errores para `instanceof` bajo target ES5.
+
+**Revisión final holística (opus):** Ship-ready. Sin issues críticos/importantes. `EMAIL_TAKEN`=409 consistente, paridad de schemas confirmada, seguridad correcta. Solo follow-ups menores opcionales.
+
+**Gap conocido pendiente:** el ESLint del backend usa `.eslintrc.js` legacy sin `@typescript-eslint/parser` → no parsea TS (deuda pre-existente del scaffold, no introducida por esta feature).
+
+Total: 53 commits en `feat/add-candidate`, 47/47 tareas completas.
+
+- Actualizado `promts-ARP.md` (este archivo) con el turno 15.
