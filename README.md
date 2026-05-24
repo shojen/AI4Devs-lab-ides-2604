@@ -2,6 +2,22 @@
 
 This project is a full-stack application with a React frontend and an Express backend using Prisma as an ORM. The frontend is initiated with Create React App, and the backend is written in TypeScript.
 
+## About the Project
+
+**LTI** is a startup that connects candidates with companies, building the **Applicant Tracking System (ATS) of the future**. An ATS is the platform that orchestrates the entire recruiting lifecycle for an employer: from publishing a job opening to hiring the final candidate.
+
+The system covers the seven phases of the ATS lifecycle (see `docs/ats.jpg`):
+
+1. **Creating Jobs** — Recruiters define job openings, requirements and hiring pipelines.
+2. **Jobs Published on Job Boards, Website, Social Media, etc.** — Openings are distributed across multiple channels.
+3. **Job Applications Received** — Candidates apply; the system centralizes incoming applications.
+4. **Applications are Reviewed** — Recruiters screen candidates against role requirements.
+5. **Online Tests are Conducted** — Selected candidates take technical or behavioral assessments.
+6. **Interviews are Scheduled** — The platform coordinates interview rounds with hiring teams.
+7. **Selected Applicants are Hired** — Final offers are made and onboarding begins.
+
+This repository is the technical scaffold (React + Express + Prisma + PostgreSQL) on top of which the ATS domain will be built. See `docs/backend-standards.md` and `docs/frontend-standards.md` for the development standards.
+
 ## Directory and File Explanation
 
 - `backend/`: Contains the server-side code written in Node.js.
@@ -97,6 +113,22 @@ docker-compose down
 # LTI - Sistema de Seguimiento de Talento  | ES
 
 Este proyecto es una aplicación full-stack con un frontend en React y un backend en Express usando Prisma como ORM. El frontend se inicia con Create React App y el backend está escrito en TypeScript.
+
+## Sobre el Proyecto
+
+**LTI** es una startup que conecta candidatos con empresas, con la misión de construir el **Sistema de Seguimiento de Candidatos (ATS, _Applicant Tracking System_) del futuro**. Un ATS es la plataforma que orquesta todo el ciclo de reclutamiento de una empresa: desde la publicación de una vacante hasta la contratación del candidato final.
+
+El sistema cubre las siete fases del ciclo ATS (ver `docs/ats.jpg`):
+
+1. **Creación de vacantes** — Los reclutadores definen ofertas, requisitos y procesos de selección.
+2. **Publicación de vacantes** — Las ofertas se distribuyen en portales de empleo, la web corporativa, redes sociales y otros canales.
+3. **Recepción de candidaturas** — Los candidatos aplican y el sistema centraliza las postulaciones.
+4. **Revisión de candidaturas** — El equipo de selección evalúa a los candidatos frente a los requisitos del puesto.
+5. **Pruebas online** — Los candidatos seleccionados realizan pruebas técnicas o de comportamiento.
+6. **Programación de entrevistas** — La plataforma coordina las rondas de entrevista con el equipo contratante.
+7. **Contratación** — Se realizan las ofertas finales y comienza el onboarding del nuevo empleado.
+
+Este repositorio es el esqueleto técnico (React + Express + Prisma + PostgreSQL) sobre el que se construirá el dominio del ATS. Consulta `docs/backend-standards.md` y `docs/frontend-standards.md` para los estándares de desarrollo.
 
 ## Explicación de Directorios y Archivos
 
