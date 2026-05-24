@@ -9,6 +9,7 @@
         "build": "tsc",
         "db:create:tests": "./scripts/create-test-dbs.sh",
         "test:unit": "jest --config jest.config.js",
+        "test:coverage": "jest --coverage --config jest.config.js",
         "test:integration": "jest --config src/tests/integration/jest.integration.config.js --runInBand",
         "test": "npm run test:unit && npm run test:integration",
         "prisma:init": "npx prisma init",

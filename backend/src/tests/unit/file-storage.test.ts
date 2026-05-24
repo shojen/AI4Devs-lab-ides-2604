@@ -5,6 +5,7 @@ jest.mock('dotenv-expand', () => ({ expand: jest.fn() }));
 // Ensure DATABASE_URL is set before env.ts parses process.env at import time
 process.env.DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://u:p@h:5432/d';
 
+import * as fsSync from 'fs';
 import * as fs from 'fs/promises';
 import * as os from 'os';
 import * as path from 'path';
@@ -59,5 +60,20 @@ describe('FileStorage', () => {
 
   it('createReadStream() throws if file missing', () => {
     expect(() => storage.createReadStream(path.join(tmpDir, 'missing.pdf'))).toThrow(/ENOENT|missing/i);
+  });
+
+  it('createReadStream() returns a readable stream for an existing file', async () => {
+    const meta = await storage.save({ buffer: Buffer.from('content'), originalName: 'cv.pdf', mimeType: 'application/pdf' });
+    const stream = storage.createReadStream(meta.storagePath);
+    expect(stream).toBeDefined();
+    expect(typeof stream.pipe).toBe('function');
+  });
+
+  it('delete() re-throws non-ENOENT errors', async () => {
+    // Create a file then make it read-only to trigger EPERM, or use a directory path (unlink fails on dirs)
+    const dirPath = path.join(tmpDir, 'subdir');
+    await fs.mkdir(dirPath);
+    // On Linux, unlinking a directory fails with EISDIR (a non-ENOENT error)
+    await expect(storage.delete(dirPath)).rejects.toMatchObject({ code: expect.stringMatching(/EISDIR|EPERM/) });
   });
 });

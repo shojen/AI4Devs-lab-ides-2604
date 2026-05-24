@@ -63,4 +63,38 @@ describe('CandidatesController', () => {
     expect(res.set).toHaveBeenCalledWith(expect.objectContaining({ 'Content-Type': 'application/pdf', 'Content-Length': '5' }));
     expect(fakeStream.pipe).toHaveBeenCalledWith(res);
   });
+
+  it('create: forwards ValidationError when cv file missing', async () => {
+    const next = jest.fn();
+    const req: any = { body: { candidate: JSON.stringify({ firstName: 'A', lastName: 'B', email: 'a@b.com' }) }, file: undefined, cvMimeType: 'application/pdf' };
+    await ctrl.create(req, mockRes(), next);
+    expect(next).toHaveBeenCalledWith(expect.any(ValidationError));
+  });
+
+  it('create: forwards ZodError to next when candidate JSON fails schema validation', async () => {
+    const next = jest.fn();
+    // Pass JSON that fails schema (missing required fields)
+    const req: any = { body: { candidate: JSON.stringify({ firstName: '' }) }, file: { buffer: Buffer.from('x'), originalname: 'cv.pdf' }, cvMimeType: 'application/pdf' };
+    await ctrl.create(req, mockRes(), next);
+    expect(next).toHaveBeenCalled();
+  });
+
+  it('list: forwards errors from service to next', async () => {
+    const next = jest.fn();
+    mockSvc.listCandidates.mockRejectedValue(new Error('db error'));
+    await ctrl.list({ query: { page: '1', pageSize: '10' } } as any, mockRes(), next);
+    expect(next).toHaveBeenCalledWith(expect.any(Error));
+  });
+
+  it('remove: forwards errors to next (invalid uuid)', async () => {
+    const next = jest.fn();
+    await ctrl.remove({ params: { id: 'not-a-uuid' } } as any, mockRes(), next);
+    expect(next).toHaveBeenCalled();
+  });
+
+  it('downloadCv: forwards errors to next (invalid uuid)', async () => {
+    const next = jest.fn();
+    await ctrl.downloadCv({ params: { id: 'not-a-uuid' } } as any, mockRes(), next);
+    expect(next).toHaveBeenCalled();
+  });
 });

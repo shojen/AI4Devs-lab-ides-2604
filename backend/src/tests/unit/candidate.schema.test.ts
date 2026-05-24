@@ -73,6 +73,16 @@ describe('workExperienceSchema', () => {
       company: 'X', position: 'Y', startDate: '2020-01-01', description: 'a'.repeat(2001),
     }).success).toBe(false);
   });
+  it('rejects endDate before startDate', () => {
+    expect(workExperienceSchema.safeParse({
+      company: 'X', position: 'Y', startDate: '2020-06-01', endDate: '2019-06-01',
+    }).success).toBe(false);
+  });
+  it('accepts valid endDate after startDate', () => {
+    expect(workExperienceSchema.safeParse({
+      company: 'X', position: 'Y', startDate: '2020-01-01', endDate: '2021-01-01',
+    }).success).toBe(true);
+  });
 });
 
 describe('listQuerySchema', () => {
