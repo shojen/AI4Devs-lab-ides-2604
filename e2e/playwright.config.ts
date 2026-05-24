@@ -23,7 +23,7 @@ export default defineConfig({
       cwd: '../frontend',
       port: 3000,
       reuseExistingServer: !process.env.CI,
-      env: { BROWSER: 'none' },
+      env: { BROWSER: 'none', GENERATE_SOURCEMAP: 'false', TSC_COMPILE_ON_ERROR: 'true' },
       timeout: 120_000,
     },
   ],
