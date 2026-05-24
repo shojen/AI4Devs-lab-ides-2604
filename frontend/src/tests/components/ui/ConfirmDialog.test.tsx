@@ -61,7 +61,7 @@ describe('ConfirmDialog', () => {
     render(<ConfirmDialogProvider><DefaultTester /></ConfirmDialogProvider>);
     await userEvent.click(screen.getByText('open'));
     const confirmBtn = screen.getByText('Yes');
-    expect(confirmBtn.className).toMatch(/bg-blue/);
+    expect(confirmBtn.className).toMatch(/bg-indigo/);
   });
 
   it('useConfirm outside provider throws', () => {
