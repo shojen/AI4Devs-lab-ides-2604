@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ToastProvider, useToast } from '../../../components/ui/ToastProvider';
 
@@ -30,5 +30,15 @@ describe('Toast', () => {
     console.error = () => {};
     expect(() => render(<Tester />)).toThrow();
     console.error = orig;
+  });
+
+  it('dismisses toast after 4 seconds', async () => {
+    jest.useFakeTimers();
+    render(<ToastProvider><Tester /></ToastProvider>);
+    await userEvent.click(screen.getByText('ok'));
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    act(() => { jest.advanceTimersByTime(4000); });
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    jest.useRealTimers();
   });
 });

@@ -18,4 +18,19 @@ describe('FormField', () => {
     render(<FormField label="Email" required><Input /></FormField>);
     expect(screen.getByText('*')).toBeInTheDocument();
   });
+
+  it('renders hint text and links it via aria-describedby', () => {
+    render(<FormField label="Email" hint="Enter your email"><Input /></FormField>);
+    expect(screen.getByText('Enter your email')).toBeInTheDocument();
+    const input = screen.getByLabelText('Email');
+    const hintEl = screen.getByText('Enter your email');
+    expect(input.getAttribute('aria-describedby')).toBe(hintEl.getAttribute('id'));
+  });
+
+  it('links both hint and error when both provided', () => {
+    render(<FormField label="Email" hint="Hint text" error="Error text"><Input /></FormField>);
+    const input = screen.getByLabelText('Email');
+    const describedBy = input.getAttribute('aria-describedby') ?? '';
+    expect(describedBy.split(' ')).toHaveLength(2);
+  });
 });

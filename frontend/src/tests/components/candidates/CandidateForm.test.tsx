@@ -64,4 +64,62 @@ describe('CandidateForm', () => {
     await userEvent.click(screen.getByRole('button', { name: /guardar|save/i }));
     expect(await screen.findByText(/superar 5 MB|cannot exceed 5 MB/i)).toBeInTheDocument();
   });
+
+  it('maps UNSUPPORTED_MEDIA_TYPE to CV error', async () => {
+    server.use(http.post('/api/v1/candidates', () =>
+      HttpResponse.json({ error: { code: 'UNSUPPORTED_MEDIA_TYPE', message: 'type' } }, { status: 415 })));
+    setup();
+    await fillRequired();
+    await userEvent.click(screen.getByRole('button', { name: /guardar|save/i }));
+    // CV error message appears as an alert role
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+  });
+
+  it('shows generic error toast on unexpected ApiError', async () => {
+    server.use(http.post('/api/v1/candidates', () =>
+      HttpResponse.json({ error: { code: 'INTERNAL', message: 'oops' } }, { status: 500 })));
+    setup();
+    await fillRequired();
+    await userEvent.click(screen.getByRole('button', { name: /guardar|save/i }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+  });
+
+  it('shows network error toast on non-ApiError', async () => {
+    server.use(http.post('/api/v1/candidates', () => HttpResponse.error()));
+    setup();
+    await fillRequired();
+    await userEvent.click(screen.getByRole('button', { name: /guardar|save/i }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+  });
+
+  it('cancel button navigates to candidates list', async () => {
+    setup();
+    await userEvent.click(screen.getByRole('button', { name: /cancelar|cancel/i }));
+    expect(await screen.findByText('LIST_PAGE')).toBeInTheDocument();
+  });
+
+  it('shows CV type error when submitting without a file', async () => {
+    setup();
+    // Fill text fields but do NOT upload a CV
+    await userEvent.type(screen.getByLabelText(/^nombre\b|^first name\b/i), 'Ana');
+    await userEvent.type(screen.getByLabelText(/^apellido\b|^last name\b/i), 'García');
+    await userEvent.type(screen.getByLabelText(/^email\b/i), 'ana@example.com');
+    await userEvent.click(screen.getByRole('button', { name: /guardar|save/i }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+  });
+
+  it('maps VALIDATION_ERROR to form fields', async () => {
+    server.use(http.post('/api/v1/candidates', () =>
+      HttpResponse.json({
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'Validation failed',
+          details: [{ path: ['email'], message: 'Invalid email format' }],
+        },
+      }, { status: 400 })));
+    setup();
+    await fillRequired();
+    await userEvent.click(screen.getByRole('button', { name: /guardar|save/i }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+  });
 });

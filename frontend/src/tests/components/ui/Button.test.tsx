@@ -17,4 +17,9 @@ describe('Button', () => {
     render(<Button variant="danger">X</Button>);
     expect(screen.getByRole('button').className).toMatch(/bg-red/);
   });
+
+  it('applies secondary variant', () => {
+    render(<Button variant="secondary">X</Button>);
+    expect(screen.getByRole('button').className).toMatch(/bg-gray-100/);
+  });
 });

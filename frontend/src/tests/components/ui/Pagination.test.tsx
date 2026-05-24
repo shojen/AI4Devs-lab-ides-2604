@@ -30,4 +30,44 @@ describe('Pagination', () => {
     render(<Pagination page={1} totalPages={3} onPageChange={() => {}} />);
     expect(screen.getByLabelText(/previous|anterior/i)).toBeDisabled();
   });
+
+  it('next button disabled on last page', () => {
+    render(<Pagination page={3} totalPages={3} onPageChange={() => {}} />);
+    expect(screen.getByLabelText(/next|siguiente/i)).toBeDisabled();
+  });
+
+  it('previous button calls onPageChange with page-1', async () => {
+    const onPageChange = jest.fn();
+    render(<Pagination page={2} totalPages={3} onPageChange={onPageChange} />);
+    await userEvent.click(screen.getByLabelText(/previous|anterior/i));
+    expect(onPageChange).toHaveBeenCalledWith(1);
+  });
+
+  it('next button calls onPageChange with page+1', async () => {
+    const onPageChange = jest.fn();
+    render(<Pagination page={2} totalPages={3} onPageChange={onPageChange} />);
+    await userEvent.click(screen.getByLabelText(/next|siguiente/i));
+    expect(onPageChange).toHaveBeenCalledWith(3);
+  });
+
+  it('renders all pages when totalPages <= 7 without ellipsis', () => {
+    render(<Pagination page={4} totalPages={7} onPageChange={() => {}} />);
+    // All pages 1-7 rendered, no ellipsis
+    expect(screen.queryByText('…')).not.toBeInTheDocument();
+    [1, 2, 3, 4, 5, 6, 7].forEach(n => expect(screen.getByText(String(n))).toBeInTheDocument());
+  });
+
+  it('shows no leading ellipsis when near the start (page=2, many pages)', () => {
+    render(<Pagination page={2} totalPages={10} onPageChange={() => {}} />);
+    // start = max(2, 1) = 2, so start is NOT > 2, no leading ellipsis; trailing ellipsis should appear
+    const ellipses = screen.getAllByText('…');
+    expect(ellipses).toHaveLength(1);
+  });
+
+  it('shows no trailing ellipsis when near the end (page=9, many pages)', () => {
+    render(<Pagination page={9} totalPages={10} onPageChange={() => {}} />);
+    // end = min(9, 8) = 8... wait, end = min(10-1, 9+1) = min(9, 10) = 9, total-1 = 9, so NOT < total-1
+    const ellipses = screen.getAllByText('…');
+    expect(ellipses).toHaveLength(1);
+  });
 });

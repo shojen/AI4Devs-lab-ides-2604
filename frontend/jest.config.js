@@ -18,4 +18,20 @@ module.exports = {
   testEnvironmentOptions: {
     url: 'http://localhost',
   },
+  collectCoverage: true,
+  collectCoverageFrom: [
+    'src/**/*.{ts,tsx}',
+    '!src/index.tsx',
+    '!src/App.tsx',
+    '!src/react-app-env.d.ts',
+    '!src/reportWebVitals.ts',
+    '!src/setupTests.ts',
+    '!src/i18n/locales/**',
+    '!src/tests/**',
+    '!src/pages/NotFoundPage.tsx',
+  ],
+  coverageThreshold: {
+    global: { lines: 90, branches: 90, functions: 90, statements: 90 },
+  },
+  coverageReporters: ['text', 'lcov', 'html'],
 };
