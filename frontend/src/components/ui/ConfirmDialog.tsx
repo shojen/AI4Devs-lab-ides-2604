@@ -38,7 +38,7 @@ export function ConfirmDialogProvider({ children }: { children: ReactNode }) {
     <ConfirmCtx.Provider value={confirm}>
       {children}
       {state && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50" onClick={() => { state.resolve(false); setState(null); }}>
+        <div data-testid="confirm-backdrop" className="fixed inset-0 bg-black/40 flex items-center justify-center z-50" onClick={() => { state.resolve(false); setState(null); }}>
           <div
             ref={dialogRef}
             role="dialog"

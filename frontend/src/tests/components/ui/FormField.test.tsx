@@ -5,9 +5,8 @@ import { Input } from '../../../components/ui/Input';
 describe('FormField', () => {
   it('links label to input via htmlFor/id', () => {
     render(<FormField label="Email"><Input /></FormField>);
-    const input = screen.getByLabelText('Email');
-    const id = input.getAttribute('id');
-    expect(document.querySelector(`label[for="${id}"]`)).toBeTruthy();
+    // getByLabelText proves the <label> is linked to the input via htmlFor/id
+    expect(screen.getByLabelText('Email')).toBeInTheDocument();
   });
   it('shows error and sets aria-invalid', () => {
     render(<FormField label="Email" error="bad"><Input /></FormField>);

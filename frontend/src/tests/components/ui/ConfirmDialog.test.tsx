@@ -38,8 +38,7 @@ describe('ConfirmDialog', () => {
     render(<ConfirmDialogProvider><Tester onResult={onResult} /></ConfirmDialogProvider>);
     await userEvent.click(screen.getByText('open'));
     // Click the backdrop overlay (the fixed inset-0 div behind the dialog)
-    const backdrop = document.querySelector('.fixed.inset-0') as HTMLElement;
-    await userEvent.click(backdrop);
+    await userEvent.click(screen.getByTestId('confirm-backdrop'));
     expect(onResult).toHaveBeenCalledWith(false);
   });
 

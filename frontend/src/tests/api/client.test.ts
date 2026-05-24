@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw';
-import { apiFetch, ApiError } from '../../api/client';
+import { apiFetch } from '../../api/client';
 import { server } from '../msw/server';
 
 describe('apiFetch', () => {

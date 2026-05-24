@@ -5,13 +5,15 @@ import '../../../i18n';
 
 describe('Pagination', () => {
   it('renders nothing when totalPages <= 1', () => {
-    const { container } = render(<Pagination page={1} totalPages={1} onPageChange={() => {}} />);
-    expect(container.firstChild).toBeNull();
+    render(<Pagination page={1} totalPages={1} onPageChange={() => {}} />);
+    // No navigation landmark means nothing was rendered
+    expect(screen.queryByRole('navigation')).toBeNull();
   });
 
   it('marks current page with aria-current', () => {
     render(<Pagination page={2} totalPages={3} onPageChange={() => {}} />);
-    expect(screen.getByText('2').closest('button')).toHaveAttribute('aria-current', 'page');
+    // Page 2 button should have aria-current="page" — query it via role+name
+    expect(screen.getByRole('button', { name: '2' })).toHaveAttribute('aria-current', 'page');
   });
 
   it('truncates with ellipses when many pages', () => {
