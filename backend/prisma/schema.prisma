@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -17,4 +11,72 @@ model User {
   id    Int     @id @default(autoincrement())
   email String  @unique
   name  String?
+}
+
+model Candidate {
+  id                String   @id @default(uuid()) @db.Uuid
+  firstName         String   @db.VarChar(100)
+  lastName          String   @db.VarChar(100)
+  email             String   @unique @db.VarChar(255)
+  phone             String?  @db.VarChar(30)
+  birthDate         DateTime? @db.Date
+  linkedinUrl       String?  @db.VarChar(500)
+  notes             String?  @db.VarChar(5000)
+
+  addressStreet     String?  @db.VarChar(200)
+  addressCity       String?  @db.VarChar(100)
+  addressPostalCode String?  @db.VarChar(20)
+  addressCountry    String?  @db.VarChar(100)
+
+  createdAt         DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt      @db.Timestamptz(6)
+
+  educations        Education[]
+  workExperiences   WorkExperience[]
+  cv                CandidateCv?
+
+  @@index([createdAt(sort: Desc)])
+  @@map("candidates")
+}
+
+model Education {
+  id           String    @id @default(uuid()) @db.Uuid
+  candidateId  String    @db.Uuid
+  candidate    Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  institution  String    @db.VarChar(200)
+  degree       String    @db.VarChar(200)
+  startDate    DateTime  @db.Date
+  endDate      DateTime? @db.Date
+  createdAt    DateTime  @default(now()) @db.Timestamptz(6)
+
+  @@index([candidateId])
+  @@map("educations")
+}
+
+model WorkExperience {
+  id           String    @id @default(uuid()) @db.Uuid
+  candidateId  String    @db.Uuid
+  candidate    Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  company      String    @db.VarChar(200)
+  position     String    @db.VarChar(200)
+  description  String?   @db.VarChar(2000)
+  startDate    DateTime  @db.Date
+  endDate      DateTime? @db.Date
+  createdAt    DateTime  @default(now()) @db.Timestamptz(6)
+
+  @@index([candidateId])
+  @@map("work_experiences")
+}
+
+model CandidateCv {
+  id           String    @id @default(uuid()) @db.Uuid
+  candidateId  String    @unique @db.Uuid
+  candidate    Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  originalName String    @db.VarChar(255)
+  storagePath  String    @db.VarChar(500)
+  mimeType     String    @db.VarChar(100)
+  sizeBytes    Int
+  uploadedAt   DateTime  @default(now()) @db.Timestamptz(6)
+
+  @@map("candidate_cvs")
 }
