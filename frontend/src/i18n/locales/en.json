@@ -4,6 +4,10 @@
     "delete": "Delete", "save": "Save", "remove": "Remove",
     "loading": "Loading…", "language": "Language", "dashboard": "Dashboard"
   },
+  "dashboard": {
+    "subtitle": "Applicant Tracking System",
+    "description": "Manage your candidate pipeline. Add, review, and track applicants all in one place."
+  },
   "validation": {
     "required": "Required field",
     "emailInvalid": "Invalid email",
@@ -22,6 +26,8 @@
     "title": "Candidates",
     "addTitle": "Add candidate",
     "addButton": "Add candidate",
+    "addSubtitle": "Fill in the candidate details below.",
+    "section": { "personal": "Personal data" },
     "created": "Candidate \"{{name}}\" added successfully",
     "deleted": "Candidate deleted",
     "deleteTitle": "Delete candidate",

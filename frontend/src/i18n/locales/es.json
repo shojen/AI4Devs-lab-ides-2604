@@ -4,6 +4,10 @@
     "delete": "Borrar", "save": "Guardar", "remove": "Quitar",
     "loading": "Cargando…", "language": "Idioma", "dashboard": "Dashboard"
   },
+  "dashboard": {
+    "subtitle": "Sistema de Seguimiento de Candidatos",
+    "description": "Gestiona tu cartera de candidatos: añade, revisa y haz seguimiento de las candidaturas en un solo lugar."
+  },
   "validation": {
     "required": "Campo obligatorio",
     "emailInvalid": "Email no válido",
@@ -22,6 +26,8 @@
     "title": "Candidatos",
     "addTitle": "Añadir candidato",
     "addButton": "Añadir candidato",
+    "addSubtitle": "Rellena los datos del candidato a continuación.",
+    "section": { "personal": "Datos personales" },
     "created": "Candidato \"{{name}}\" añadido correctamente",
     "deleted": "Candidato eliminado",
     "deleteTitle": "Borrar candidato",

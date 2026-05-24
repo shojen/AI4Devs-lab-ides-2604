@@ -66,7 +66,7 @@ export function CandidateForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       {/* Personal Data */}
-      <SectionHeading>{t('candidates.section.personal', 'Personal data')}</SectionHeading>
+      <SectionHeading>{t('candidates.section.personal')}</SectionHeading>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-2">
         <FormField label={t('candidates.fields.firstName')} required error={errors.firstName?.message}>
           <Input {...register('firstName')} />
