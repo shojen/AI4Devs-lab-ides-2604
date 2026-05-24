@@ -1,7 +1,8 @@
-import { z } from 'zod/v3';
-import dotenv from 'dotenv';
+import { z } from 'zod';
+import * as dotenv from 'dotenv';
+import { expand } from 'dotenv-expand';
 
-dotenv.config();
+expand(dotenv.config());
 
 const envSchema = z.object({
   DATABASE_URL:      z.string().url(),

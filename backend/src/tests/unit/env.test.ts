@@ -1,3 +1,7 @@
+// Mock dotenv and dotenv-expand so tests control process.env directly
+jest.mock('dotenv', () => ({ config: jest.fn(() => ({ parsed: {} })) }));
+jest.mock('dotenv-expand', () => ({ expand: jest.fn() }));
+
 describe('env loader', () => {
   const ORIGINAL = process.env;
   beforeEach(() => { jest.resetModules(); process.env = { ...ORIGINAL }; });
@@ -28,5 +32,13 @@ describe('env loader', () => {
   it('throws when NODE_ENV invalid', async () => {
     process.env = { DATABASE_URL: 'postgresql://u:p@h:5432/d', NODE_ENV: 'bogus' } as any;
     await expect(import('../../config/env')).rejects.toThrow();
+  });
+
+  it('accepts a complete expanded DATABASE_URL', async () => {
+    process.env = {
+      DATABASE_URL: 'postgresql://LTIdbUser:secret@localhost:5432/LTIdb',
+    } as any;
+    const { env } = await import('../../config/env');
+    expect(env.DATABASE_URL).toBe('postgresql://LTIdbUser:secret@localhost:5432/LTIdb');
   });
 });
