@@ -45,12 +45,16 @@ export function CandidatesPage() {
 
   return (
     <div>
-      <h2 className="text-2xl font-bold mb-4">{t('candidates.title')}</h2>
-      {loading && <p>{t('common.loading')}</p>}
+      <div className="mb-6">
+        <h2 className="text-2xl font-bold text-slate-900">{t('candidates.title')}</h2>
+      </div>
+      {loading && <p className="text-slate-500">{t('common.loading')}</p>}
       {data && (
         <>
-          <CandidatesTable items={data.items} onDelete={handleDelete} />
-          <div className="mt-3">
+          <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <CandidatesTable items={data.items} onDelete={handleDelete} />
+          </div>
+          <div className="mt-4 flex justify-center">
             <Pagination page={data.page} totalPages={data.totalPages} onPageChange={setPage} />
           </div>
         </>

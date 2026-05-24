@@ -20,11 +20,11 @@ export function FormField({ label, error, required, hint, children }: Props) {
 
   return (
     <div className="mb-3">
-      <label htmlFor={id} className="block text-sm font-medium mb-1">
+      <label htmlFor={id} className="block text-sm font-medium text-slate-700 mb-1">
         {label}{required && <span aria-hidden="true" className="text-red-600 ml-1">*</span>}
       </label>
       {child}
-      {hint  && <p id={hintId}  className="text-xs text-gray-500 mt-1">{hint}</p>}
+      {hint  && <p id={hintId}  className="text-xs text-slate-500 mt-1">{hint}</p>}
       {error && <p id={errId}   className="text-xs text-red-600 mt-1" role="alert">{error}</p>}
     </div>
   );

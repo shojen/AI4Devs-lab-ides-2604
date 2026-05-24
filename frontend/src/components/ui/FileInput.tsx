@@ -18,7 +18,12 @@ export const FileInput = forwardRef<HTMLInputElement, Props>(
       type="file"
       accept={accept}
       onChange={(e: ChangeEvent<HTMLInputElement>) => onFileSelected(e.target.files?.[0] ?? null)}
-      className={clsx('block w-full text-sm', error ? 'text-red-600' : 'text-gray-900')}
+      className={clsx(
+        'block w-full text-sm',
+        'file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-medium',
+        'file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100',
+        error ? 'text-red-600' : 'text-slate-700',
+      )}
       {...aria}
     />
   ),

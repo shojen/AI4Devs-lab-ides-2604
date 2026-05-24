@@ -25,12 +25,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastCtx.Provider value={api}>
       {children}
-      <div aria-live="polite" className="fixed top-4 right-4 space-y-2 z-50">
+      <div aria-live="polite" className="fixed top-4 right-4 space-y-2 z-50 max-w-sm w-full">
         {items.map(t => (
           <div
             key={t.id}
             role={t.kind === 'error' ? 'alert' : 'status'}
-            className={clsx('px-4 py-3 rounded shadow text-white', t.kind === 'success' ? 'bg-green-600' : 'bg-red-600')}
+            className={clsx(
+              'rounded-lg shadow-lg px-4 py-3 text-sm font-medium',
+              'bg-white border-l-4',
+              t.kind === 'success'
+                ? 'border-green-500 text-slate-800'
+                : 'border-red-500 text-slate-800',
+            )}
           >
             {t.message}
           </div>

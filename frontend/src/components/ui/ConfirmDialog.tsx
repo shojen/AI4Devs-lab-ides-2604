@@ -38,19 +38,23 @@ export function ConfirmDialogProvider({ children }: { children: ReactNode }) {
     <ConfirmCtx.Provider value={confirm}>
       {children}
       {state && (
-        <div data-testid="confirm-backdrop" className="fixed inset-0 bg-black/40 flex items-center justify-center z-50" onClick={() => { state.resolve(false); setState(null); }}>
+        <div
+          data-testid="confirm-backdrop"
+          className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50"
+          onClick={() => { state.resolve(false); setState(null); }}
+        >
           <div
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="confirm-title"
             aria-describedby="confirm-message"
-            className="bg-white rounded shadow-lg p-6 max-w-sm w-full"
+            className="bg-white rounded-xl shadow-xl p-6 max-w-md w-full mx-4"
             onClick={e => e.stopPropagation()}
           >
-            <h2 id="confirm-title" className="text-lg font-semibold mb-2">{state.opts.title}</h2>
-            <p id="confirm-message" className="text-sm text-gray-700 mb-4">{state.opts.message}</p>
-            <div className="flex justify-end gap-2">
+            <h2 id="confirm-title" className="text-lg font-semibold text-slate-900 mb-2">{state.opts.title}</h2>
+            <p id="confirm-message" className="text-sm text-slate-600 mb-6">{state.opts.message}</p>
+            <div className="flex justify-end gap-3">
               <Button variant="secondary" onClick={() => { state.resolve(false); setState(null); }}>
                 {state.opts.cancelLabel ?? 'Cancel'}
               </Button>

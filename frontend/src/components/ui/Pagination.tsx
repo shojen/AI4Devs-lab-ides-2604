@@ -22,24 +22,29 @@ export function Pagination({ page, totalPages, onPageChange }: Props) {
     <nav aria-label={t('pagination.page')} className="flex items-center gap-1">
       <button
         onClick={() => onPageChange(page - 1)} disabled={page <= 1}
-        className="px-2 py-1 rounded disabled:opacity-50"
+        className="h-9 px-3 rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         aria-label={t('pagination.previous')}
       >←</button>
       {pages(page, totalPages).map((p, i) =>
         p === '…'
-          ? <span key={`e${i}`} className="px-2">…</span>
+          ? <span key={`e${i}`} className="px-2 text-slate-400">…</span>
           : (
             <button
               key={p}
               onClick={() => onPageChange(p)}
               aria-current={p === page ? 'page' : undefined}
-              className={clsx('px-3 py-1 rounded', p === page ? 'bg-blue-600 text-white' : 'hover:bg-gray-100')}
+              className={clsx(
+                'h-9 min-w-[2.25rem] px-3 rounded-lg text-sm font-medium transition-colors',
+                p === page
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:bg-slate-100',
+              )}
             >{p}</button>
           )
       )}
       <button
         onClick={() => onPageChange(page + 1)} disabled={page >= totalPages}
-        className="px-2 py-1 rounded disabled:opacity-50"
+        className="h-9 px-3 rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         aria-label={t('pagination.next')}
       >→</button>
     </nav>

@@ -17,10 +17,10 @@ export function WorkExperienceListField({ control, register, errors }: Props) {
   const { fields, append, remove } = useFieldArray({ control, name: 'workExperiences' });
 
   return (
-    <fieldset className="border rounded p-3 mb-4">
-      <legend className="text-base font-semibold px-2">{t('candidates.fields.workExperience')}</legend>
+    <fieldset className="border border-slate-200 rounded-lg p-4 mb-4">
+      <legend className="text-sm font-semibold text-slate-700 px-2">{t('candidates.fields.workExperience')}</legend>
       {fields.map((f, i) => (
-        <div key={f.id} className="border-t pt-3 first:border-t-0 first:pt-0 mb-3" data-testid={`work-row-${i}`}>
+        <div key={f.id} className="border-t border-slate-100 pt-4 first:border-t-0 first:pt-0 mb-4" data-testid={`work-row-${i}`}>
           <FormField label={t('candidates.fields.company')} error={errors.workExperiences?.[i]?.company?.message} required>
             <Input {...register(`workExperiences.${i}.company` as const)} />
           </FormField>
@@ -30,7 +30,7 @@ export function WorkExperienceListField({ control, register, errors }: Props) {
           <FormField label={t('candidates.fields.description')} error={errors.workExperiences?.[i]?.description?.message}>
             <Textarea rows={3} {...register(`workExperiences.${i}.description` as const)} />
           </FormField>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-4">
             <FormField label={t('candidates.fields.startDate')} error={errors.workExperiences?.[i]?.startDate?.message} required>
               <Input type="date" {...register(`workExperiences.${i}.startDate` as const)} />
             </FormField>
