@@ -92,3 +92,46 @@ test('CV upload: disguised EXE rejected by server (415)', async ({ request }) =>
   });
   expect(r.status()).toBe(415);
 });
+
+test('delete cancelled: candidate remains', async ({ page, request }) => {
+  const buffer = require('fs').readFileSync(FIX('sample-cv.pdf'));
+  await request.post('http://localhost:3010/api/v1/candidates', {
+    multipart: {
+      candidate: JSON.stringify({ firstName: 'Keep', lastName: 'Me', email: 'keep@example.com', educations: [], workExperiences: [] }),
+      cv: { name: 'cv.pdf', mimeType: 'application/pdf', buffer },
+    },
+  });
+  await page.goto('/candidates');
+  await expect(page.getByRole('cell', { name: 'keep@example.com' })).toBeVisible();
+  await page.getByRole('button', { name: ES.delete }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: ES.cancel }).click();
+  // still there
+  await expect(page.getByRole('cell', { name: 'keep@example.com' })).toBeVisible();
+});
+
+test('pagination: 11 candidates → second page has 1', async ({ page, request }) => {
+  const buffer = require('fs').readFileSync(FIX('sample-cv.pdf'));
+  for (let i = 0; i < 11; i++) {
+    await request.post('http://localhost:3010/api/v1/candidates', {
+      multipart: {
+        candidate: JSON.stringify({ firstName: `A${i}`, lastName: 'X', email: `u${i}@x.com`, educations: [], workExperiences: [] }),
+        cv: { name: 'cv.pdf', mimeType: 'application/pdf', buffer },
+      },
+    });
+  }
+  await page.goto('/candidates');
+  // page 1: header row + 10 data rows = 11 rows
+  await expect(page.getByRole('row')).toHaveCount(11);
+  // go to page 2
+  await page.getByRole('button', { name: '2' }).click();
+  // page 2: header row + 1 data row = 2 rows
+  await expect(page.getByRole('row')).toHaveCount(2);
+});
+
+test('language switcher: ES → EN changes labels', async ({ page }) => {
+  await page.goto('/candidates/new');
+  await expect(page.getByLabel(ES.firstName, { exact: false }).first()).toBeVisible(); // ES baseline "Nombre"
+  await page.getByRole('button', { name: 'EN', exact: true }).click();
+  // after switching, the firstName label becomes "First name"
+  await expect(page.getByLabel('First name', { exact: false }).first()).toBeVisible();
+});
