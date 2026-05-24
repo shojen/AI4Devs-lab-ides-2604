@@ -1,26 +1,28 @@
-import React from 'react';
-import logo from './logo.svg';
-import './App.css';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { ToastProvider } from './components/ui/ToastProvider';
+import { ConfirmDialogProvider } from './components/ui/ConfirmDialog';
+import { DashboardLayout } from './components/layout/DashboardLayout';
+import { DashboardPage } from './pages/DashboardPage';
+import { CandidatesPage } from './pages/CandidatesPage';
+import { NewCandidatePage } from './pages/NewCandidatePage';
+import { NotFoundPage } from './pages/NotFoundPage';
 
-function App() {
+export default function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <BrowserRouter>
+      <ToastProvider>
+        <ConfirmDialogProvider>
+          <Routes>
+            <Route element={<DashboardLayout />}>
+              <Route index                  element={<Navigate to="/dashboard" replace />} />
+              <Route path="/dashboard"      element={<DashboardPage />} />
+              <Route path="/candidates"     element={<CandidatesPage />} />
+              <Route path="/candidates/new" element={<NewCandidatePage />} />
+              <Route path="*"               element={<NotFoundPage />} />
+            </Route>
+          </Routes>
+        </ConfirmDialogProvider>
+      </ToastProvider>
+    </BrowserRouter>
   );
 }
-
-export default App;
