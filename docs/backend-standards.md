@@ -15,7 +15,8 @@
 | Framework HTTP   | Express                                     | `^4.19.2` |
 | ORM              | Prisma + `@prisma/client`                   | `^5.13.0` |
 | Base de datos    | PostgreSQL (Docker, imagen `postgres`)      | —         |
-| Documentación API| `swagger-jsdoc` + `swagger-ui-express`      | instalados, **no cableados aún** |
+| Validación       | `zod` v3                                    | ✅ activo — `src/schemas/`, `src/config/env.ts` |
+| Documentación API| `swagger-jsdoc` + `swagger-ui-express`      | instalados, **Swagger UI no cableado aún** (OpenAPI YAML en `docs/api-spec.yml`) |
 | Test runner      | Jest + `ts-jest` + `supertest`              | `^29.x`   |
 | Lint/format      | ESLint 9 + Prettier 3                       | —         |
 | Dev runner       | `ts-node-dev` (`--respawn --transpile-only`)| —         |
@@ -44,19 +45,20 @@ backend/
 
 **Convención obligatoria:** todo el código fuente vive bajo `backend/src/`. `dist/` se regenera y no debe modificarse manualmente.
 
-**TODO sugerido** cuando el dominio crezca:
+✅ **Hecho** — estructura por capas implementada en `backend/src/` (`routes/`, `controllers/`, `services/`, `repositories/`, `middlewares/`, `schemas/`, `config/`, `lib/`):
 
 ```
 src/
 ├── index.ts              # Solo bootstrap (app.listen)
 ├── app.ts                # Construcción del Express app (testeable sin abrir el puerto)
-├── routes/               # Routers por recurso
-├── controllers/          # Manejadores HTTP (thin)
-├── services/             # Lógica de negocio
-├── repositories/         # Acceso a datos via Prisma
-├── middlewares/
-├── validators/           # Validación de input (zod / joi a decidir)
-├── lib/                  # Utilidades transversales
+├── routes/               # Routers por recurso  → candidates.routes.ts
+├── controllers/          # Manejadores HTTP (thin) → candidates.controller.ts
+├── services/             # Lógica de negocio     → candidates.service.ts
+├── repositories/         # Acceso a datos via Prisma → candidates.repository.ts
+├── middlewares/          # error-handler.ts, upload.middleware.ts
+├── schemas/              # Validación zod        → candidate.schema.ts
+├── config/               # Validación de env     → env.ts
+├── lib/                  # Utilidades transversales (errors.ts, logger.ts, file-storage.ts, async-handler.ts)
 └── tests/
 ```
 
@@ -97,7 +99,7 @@ npx prettier --write .
   ```
   → Los tests deben **importar `app` y `prisma`** desde aquí en lugar de instanciar nuevos clientes.
 
-- **`dotenv.config()` se ejecuta en tiempo de import**: `DATABASE_URL` y cualquier env var **debe estar disponible antes de que se importe el módulo** (Jest la carga vía `setupFiles` cuando hagan falta tests con DB — TODO).
+- **`dotenv.config()` se ejecuta en tiempo de import**: `DATABASE_URL` y cualquier env var debe estar disponible antes de que se importe el módulo (Jest la carga vía `setupFiles`). ✅ **Hecho** — `src/config/env.ts` valida con zod todas las variables requeridas al arrancar; si falta alguna, el proceso aborta con mensaje claro antes de levantar el servidor.
 
 - **Existe un único error handler global** al final del pipeline:
   ```ts
@@ -105,21 +107,21 @@ npx prettier --write .
   ```
   → Los nuevos handlers **deben llamar a `next(err)`** en lugar de manejar el 500 inline. No respondas `res.status(500)` desde un controlador salvo casos justificados.
 
-- **El puerto `3010` está hardcoded** en `src/index.ts`. **TODO:** moverlo a `process.env.PORT ?? 3010` para alinear con prácticas estándar.
+- ✅ **Hecho** — el puerto ya no está hardcodeado. `src/index.ts` lee `env.PORT` del módulo `src/config/env.ts`, que valida variables de entorno con zod al arrancar (`backend/src/config/env.ts`).
 
 ### 4.2 Rutas y handlers (convención cuando se añadan)
 
 - Una ruta por recurso, montada con `app.use('/api/v1/<resource>', router)`.
-- Los controladores deben ser `async` y delegar la lógica a un servicio. Wrap con un helper `asyncHandler(fn)` que haga `Promise.resolve(fn(req,res,next)).catch(next)` — o usa `express-async-errors` (TODO decidir).
+- Los controladores deben ser `async` y delegar la lógica a un servicio. ✅ **Hecho** — se usa `asyncHandler(fn)` (`backend/src/lib/async-handler.ts`) que hace `Promise.resolve(fn(req,res,next)).catch(next)`, sin `express-async-errors`.
 - Nunca acceder a `prisma` directamente desde un controlador en código de producción: pasar por una capa de servicio/repositorio. (En el esqueleto actual aún no aplica.)
 
 ### 4.3 Errores
 
-- **TODO:** definir una jerarquía de errores tipados (`AppError`, `NotFoundError`, `ValidationError`, etc.) y traducirlos a códigos HTTP en el error handler global. Hoy todo es `500 text/plain "Something broke!"`.
+- ✅ **Hecho** — jerarquía de errores tipados implementada en `backend/src/lib/errors.ts` (`AppError`, `NotFoundError`, `ValidationError`, `ConflictError`). El error handler global en `backend/src/middlewares/error-handler.ts` los traduce a códigos HTTP apropiados. No se exponen stacks ni mensajes internos en producción.
 
 ### 4.4 Versionado de API
 
-- **TODO:** consensuar un prefijo (`/api/v1`) antes de definir el primer endpoint del dominio.
+- ✅ **Hecho** — prefijo `/api/v1` adoptado. Los endpoints de candidatos se montan bajo `/api/v1/candidates` (ver `backend/src/routes/candidates.routes.ts`).
 
 ---
 
@@ -158,7 +160,7 @@ testRegex: '(/tests/.*|(\\.|/)(test|spec))\\.tsx?$',
   ```
 - **Tests con DB:** usar una base de datos de tests aislada (TODO: configurar `DATABASE_URL_TEST` y `globalSetup`/`globalTeardown` que aplique migraciones y limpie tablas).
 - **Mocking:** preferir tests contra la DB real (Postgres en Docker) sobre mocks de Prisma. Solo mockear servicios externos (correo, terceros).
-- **Cobertura:** **TODO** fijar umbral mínimo en `jest.config.js` (`coverageThreshold`) cuando haya código real.
+- **Cobertura:** ✅ **Hecho** — umbral fijado en `backend/jest.config.js`: 90 % en lines, branches, functions y statements. Scripts de prueba disponibles: `npm test` (unit), `npm run test:coverage`.
 
 ### 6.3 Nombrado
 
@@ -225,32 +227,31 @@ Convenciones obligatorias:
 
 ### 8.3 Mejoras pendientes
 
-- 🔧 **Crear `.env.example`** con los nombres de variables pero sin valores reales.
-- 🔧 **Mover `.env` a `.gitignore`** y rotar credenciales locales tras el cambio.
-- 🔧 **Validar env vars al arrancar** (p. ej. con `zod` o `envalid`): si falta `DATABASE_URL`, el proceso debe fallar con un mensaje claro antes de levantar el servidor.
-- 🔧 **Mover el puerto 3010** a `process.env.PORT`.
+- ✅ **Hecho** — `backend/.env.example` creado con los nombres de variables sin valores reales.
+- 🔧 **Pendiente** — Mover `.env` a `.gitignore` y rotar credenciales locales tras el cambio.
+- ✅ **Hecho** — validación de env vars al arrancar con zod en `backend/src/config/env.ts` (ver §4.1).
+- ✅ **Hecho** — puerto leído de `env.PORT` (ver §4.1 y `backend/src/config/env.ts`).
 
 ---
 
 ## 9. Logging y observabilidad
 
-Estado actual: `console.error(err.stack)` en el error handler. Nada más.
+Estado actual: existe un wrapper mínimo en `backend/src/lib/logger.ts` (todavía sobre `console`). El error handler usa este logger en lugar de `console.error` directamente.
 
-**TODO:**
+**Pendiente (aún no hecho):**
 
-- Adoptar un logger estructurado (`pino` recomendado por su bajo overhead, o `winston`).
-- Niveles: `error`, `warn`, `info`, `debug`. `debug` solo cuando `LOG_LEVEL=debug`.
-- Nunca loguear secrets, tokens ni passwords, ni el body completo de requests sin saneamiento.
-- Endpoint `/health` que devuelva `200 OK` con `{ status, db: 'up'|'down' }`.
+- 🔧 Adoptar un logger estructurado (`pino` recomendado por su bajo overhead, o `winston`) — el wrapper actual es un envoltorio trivial de `console`.
+- 🔧 Niveles: `error`, `warn`, `info`, `debug`. `debug` solo cuando `LOG_LEVEL=debug`.
+- 🔧 Nunca loguear secrets, tokens ni passwords, ni el body completo de requests sin saneamiento.
+- 🔧 Endpoint `/health` que devuelva `200 OK` con `{ status, db: 'up'|'down' }`.
 
 ---
 
 ## 10. Documentación de API
 
-- `swagger-jsdoc` + `swagger-ui-express` ya están en `dependencies`, **pero no están cableados**. Cuando se conecten:
-  - Servir Swagger UI en `/api/docs` (solo en `NODE_ENV !== 'production'` o detrás de auth).
-  - Anotar handlers con bloques JSDoc `@openapi` para que `swagger-jsdoc` los recoja.
-  - Mantener `docs/api-spec.yml` (cuando exista) como **fuente de verdad** y generar el resto desde ahí.
+- `swagger-jsdoc` + `swagger-ui-express` están en `dependencies`, **pero Swagger UI no está cableado todavía** (🔧 pendiente).
+- ✅ **Hecho** — `docs/api-spec.yml` existe y documenta el endpoint `POST /api/v1/candidates` como fuente de verdad OpenAPI.
+- 🔧 **Pendiente** — servir Swagger UI en `/api/docs` (solo en `NODE_ENV !== 'production'` o detrás de auth) e integrar el YAML con `swagger-jsdoc`.
 
 ---
 
@@ -263,16 +264,14 @@ Estado actual: `console.error(err.stack)` en el error handler. Nada más.
 
 ---
 
-## 12. Seguridad (mínimos al añadir endpoints reales)
+## 12. Seguridad
 
-Cuando dejemos de ser un esqueleto, **antes** del primer endpoint que reciba input externo:
-
-- Validar todo input (body, query, params) con un schema (zod recomendado).
-- `helmet`, `cors` configurado con allowlist explícita.
-- Rate limiting (`express-rate-limit`) en endpoints públicos.
-- No devolver stacks ni mensajes internos en respuestas — solo códigos y mensajes neutros.
-- Sanitizar logs (ver §9).
-- Auth: TBD (probablemente JWT + refresh tokens o sesiones — decisión pendiente).
+- ✅ **Hecho** — validación de input (body, params, query) con zod en `backend/src/schemas/candidate.schema.ts`.
+- ✅ **Hecho** — `helmet` y `cors` con allowlist (`CORS_ORIGIN` de env) configurados en `backend/src/app.ts`.
+- ✅ **Hecho** — upload de ficheros: límite de tamaño via multer (`MAX_FILE_SIZE_MB`) en `backend/src/middlewares/upload.middleware.ts`, verificación de magic bytes (file-type) y protección path-traversal en `backend/src/lib/file-storage.ts`.
+- ✅ **Hecho** — errores internos no se exponen al cliente (ver `backend/src/middlewares/error-handler.ts`).
+- 🔧 **Pendiente** — Rate limiting (`express-rate-limit`) en endpoints públicos (fuera de alcance de esta feature).
+- 🔧 **Pendiente** — Auth: TBD (probablemente JWT + refresh tokens o sesiones).
 
 ---
 
