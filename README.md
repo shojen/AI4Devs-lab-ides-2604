@@ -18,6 +18,37 @@ The system covers the seven phases of the ATS lifecycle (see `docs/ats.jpg`):
 
 This repository is the technical scaffold (React + Express + Prisma + PostgreSQL) on top of which the ATS domain will be built. See `docs/backend-standards.md` and `docs/frontend-standards.md` for the development standards.
 
+## How to run everything
+
+Prerequisites: Docker, Node 18+.
+
+1. Install root orchestration deps: `npm install`
+2. Install backend deps: `cd backend && npm install`
+3. Install frontend deps: `cd frontend && npm install`
+4. Install e2e deps + browser: `cd e2e && npm install && npx playwright install chromium`
+5. Copy env templates: `cp backend/.env.example backend/.env` (fill in if needed) and `cp e2e/.env.test.example e2e/.env.test`
+6. From the repo root:
+
+| Command | What it does |
+|---------|--------------|
+| `npm run db:up`     | Start PostgreSQL in Docker. |
+| `npm run db:setup`  | One-time: create `LTIdb_test` + `LTIdb_e2e` and apply migrations. |
+| `npm run dev`       | Backend on :3010 + Frontend on :3000 in parallel. |
+| `npm run test:back` | Backend Jest unit + integration tests with coverage. |
+| `npm run test:front`| Frontend Jest tests with coverage. |
+| `npm run test:e2e`  | Playwright end-to-end tests (auto-starts both servers). |
+| `npm run test:all`  | All three test suites sequentially. |
+
+### Add Candidate feature
+
+- **API:** `POST/GET/DELETE /api/v1/candidates`, `GET /api/v1/candidates/:id/cv`
+- **UI:** `/dashboard`, `/candidates`, `/candidates/new`
+- **Design spec:** `docs/superpowers/specs/2026-05-24-anadir-candidato-design.md`
+- **Implementation plan:** `docs/superpowers/plans/2026-05-24-anadir-candidato.md`
+- **Data model:** `docs/data-model.md`
+- **OpenAPI:** `docs/api-spec.yml`
+- **Standards:** `docs/backend-standards.md`, `docs/frontend-standards.md`
+
 ## Directory and File Explanation
 
 - `backend/`: Contains the server-side code written in Node.js.
@@ -129,6 +160,37 @@ El sistema cubre las siete fases del ciclo ATS (ver `docs/ats.jpg`):
 7. **Contratación** — Se realizan las ofertas finales y comienza el onboarding del nuevo empleado.
 
 Este repositorio es el esqueleto técnico (React + Express + Prisma + PostgreSQL) sobre el que se construirá el dominio del ATS. Consulta `docs/backend-standards.md` y `docs/frontend-standards.md` para los estándares de desarrollo.
+
+## Cómo correr todo
+
+Requisitos: Docker, Node 18+.
+
+1. Instala dependencias de orquestación raíz: `npm install`
+2. Instala dependencias del backend: `cd backend && npm install`
+3. Instala dependencias del frontend: `cd frontend && npm install`
+4. Instala dependencias e2e + navegador: `cd e2e && npm install && npx playwright install chromium`
+5. Copia las plantillas de entorno: `cp backend/.env.example backend/.env` (rellena si hace falta) y `cp e2e/.env.test.example e2e/.env.test`
+6. Desde la raíz del repositorio:
+
+| Comando | Qué hace |
+|---------|----------|
+| `npm run db:up`     | Arranca PostgreSQL en Docker. |
+| `npm run db:setup`  | Una vez: crea `LTIdb_test` + `LTIdb_e2e` y aplica migraciones. |
+| `npm run dev`       | Backend en :3010 + Frontend en :3000 en paralelo. |
+| `npm run test:back` | Tests Jest unitarios + integración del backend con cobertura. |
+| `npm run test:front`| Tests Jest del frontend con cobertura. |
+| `npm run test:e2e`  | Tests end-to-end de Playwright (arranca ambos servidores). |
+| `npm run test:all`  | Las tres suites de tests secuencialmente. |
+
+### Feature "Añadir Candidato"
+
+- **API:** `POST/GET/DELETE /api/v1/candidates`, `GET /api/v1/candidates/:id/cv`
+- **UI:** `/dashboard`, `/candidates`, `/candidates/new`
+- **Spec de diseño:** `docs/superpowers/specs/2026-05-24-anadir-candidato-design.md`
+- **Plan de implementación:** `docs/superpowers/plans/2026-05-24-anadir-candidato.md`
+- **Modelo de datos:** `docs/data-model.md`
+- **OpenAPI:** `docs/api-spec.yml`
+- **Estándares:** `docs/backend-standards.md`, `docs/frontend-standards.md`
 
 ## Explicación de Directorios y Archivos
 
