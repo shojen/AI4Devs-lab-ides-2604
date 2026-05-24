@@ -1,0 +1,29 @@
+import { ButtonHTMLAttributes, forwardRef } from 'react';
+import clsx from 'clsx';
+
+interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'primary' | 'secondary' | 'danger';
+  loading?: boolean;
+}
+
+export const Button = forwardRef<HTMLButtonElement, Props>(
+  ({ variant = 'primary', loading, disabled, className, children, ...rest }, ref) => (
+    <button
+      ref={ref}
+      disabled={disabled || loading}
+      className={clsx(
+        'inline-flex items-center justify-center px-4 py-2 rounded font-medium transition',
+        'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
+        variant === 'primary'   && 'bg-blue-600 text-white hover:bg-blue-700 focus-visible:outline-blue-600',
+        variant === 'secondary' && 'bg-gray-100 text-gray-900 hover:bg-gray-200 focus-visible:outline-gray-400',
+        variant === 'danger'    && 'bg-red-600 text-white hover:bg-red-700 focus-visible:outline-red-600',
+        (disabled || loading) && 'opacity-50 cursor-not-allowed',
+        className,
+      )}
+      {...rest}
+    >
+      {children}
+    </button>
+  ),
+);
+Button.displayName = 'Button';
