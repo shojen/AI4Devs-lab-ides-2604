@@ -21,19 +21,25 @@ describe('cvUploadMiddleware', () => {
   const fix = (n: string) => path.join(__dirname, '..', 'fixtures', n);
 
   it('accepts a valid PDF', async () => {
-    const res = await request(buildApp()).post('/upload').attach('cv', fix('sample.pdf'));
+    const res = await request(buildApp())
+      .post('/upload')
+      .attach('cv', fix('sample.pdf'));
     expect(res.status).toBe(200);
     expect(res.body.mime).toBe('application/pdf');
   });
 
   it('accepts a valid DOCX', async () => {
-    const res = await request(buildApp()).post('/upload').attach('cv', fix('sample.docx'));
+    const res = await request(buildApp())
+      .post('/upload')
+      .attach('cv', fix('sample.docx'));
     expect(res.status).toBe(200);
     expect(res.body.mime).toMatch(/docx|wordprocessingml/);
   });
 
   it('rejects EXE renamed to .pdf with 415', async () => {
-    const res = await request(buildApp()).post('/upload').attach('cv', fix('disguised.pdf'));
+    const res = await request(buildApp())
+      .post('/upload')
+      .attach('cv', fix('disguised.pdf'));
     expect(res.status).toBe(415);
     expect(res.body.error.code).toBe('UNSUPPORTED_MEDIA_TYPE');
   });

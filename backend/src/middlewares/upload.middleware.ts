@@ -9,17 +9,22 @@ const upload = multer({
   limits: { fileSize: env.CV_MAX_BYTES },
 }).single('cv');
 
-export function cvUploadMiddleware(req: Request, res: Response, next: NextFunction): void {
+export function cvUploadMiddleware(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): void {
   upload(req, res, async (err) => {
     if (err) return next(err);
-    if (!req.file) return next(new AppError('CV_MISSING', 'CV file is required', 400));
+    if (!req.file)
+      return next(new AppError('CV_MISSING', 'CV file is required', 400));
     try {
       const type = await FileType.fromBuffer(req.file.buffer);
       const ext = req.file.originalname.toLowerCase();
-      const isPdf =
-        type?.mime === 'application/pdf' && ext.endsWith('.pdf');
+      const isPdf = type?.mime === 'application/pdf' && ext.endsWith('.pdf');
       const isDocx =
-        (type?.mime === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
+        (type?.mime ===
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
           type?.mime === 'application/zip') &&
         ext.endsWith('.docx');
       if (!isPdf && !isDocx) {

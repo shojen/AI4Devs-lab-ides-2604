@@ -1,6 +1,10 @@
 import {
-  AppError, ValidationError, NotFoundError, ConflictError,
-  PayloadTooLargeError, UnsupportedMediaError,
+  AppError,
+  ValidationError,
+  NotFoundError,
+  ConflictError,
+  PayloadTooLargeError,
+  UnsupportedMediaError,
 } from '../../lib/errors';
 
 describe('errors', () => {
@@ -34,7 +38,9 @@ describe('errors', () => {
   it('NotFoundError defaults to 404 NOT_FOUND with custom code optional', () => {
     expect(new NotFoundError().statusCode).toBe(404);
     expect(new NotFoundError().code).toBe('NOT_FOUND');
-    expect(new NotFoundError('CV_FILE_MISSING', 'no').code).toBe('CV_FILE_MISSING');
+    expect(new NotFoundError('CV_FILE_MISSING', 'no').code).toBe(
+      'CV_FILE_MISSING',
+    );
   });
 
   it('ConflictError carries 409 with custom code', () => {

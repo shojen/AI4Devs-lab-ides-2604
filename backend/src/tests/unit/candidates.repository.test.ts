@@ -22,21 +22,60 @@ const mockPrisma: any = {
 const repo = new CandidatesRepository(mockPrisma);
 
 const candidateData = {
-  firstName: 'Ana', lastName: 'García', email: 'ana@x.com',
-  phone: null, birthDate: null, linkedinUrl: null, notes: null,
-  addressStreet: null, addressCity: null, addressPostalCode: null, addressCountry: null,
+  firstName: 'Ana',
+  lastName: 'García',
+  email: 'ana@x.com',
+  phone: null,
+  birthDate: null,
+  linkedinUrl: null,
+  notes: null,
+  addressStreet: null,
+  addressCity: null,
+  addressPostalCode: null,
+  addressCountry: null,
 };
-const educationData = [{ institution: 'UPM', degree: 'CS', startDate: new Date('2010-09-01'), endDate: null }];
-const workExpData = [{ company: 'Acme', position: 'Dev', description: null, startDate: new Date('2014-01-01'), endDate: null }];
-const cvData = { originalName: 'cv.pdf', storagePath: '/x.pdf', mimeType: 'application/pdf', sizeBytes: 100 };
+const educationData = [
+  {
+    institution: 'UPM',
+    degree: 'CS',
+    startDate: new Date('2010-09-01'),
+    endDate: null,
+  },
+];
+const workExpData = [
+  {
+    company: 'Acme',
+    position: 'Dev',
+    description: null,
+    startDate: new Date('2014-01-01'),
+    endDate: null,
+  },
+];
+const cvData = {
+  originalName: 'cv.pdf',
+  storagePath: '/x.pdf',
+  mimeType: 'application/pdf',
+  sizeBytes: 100,
+};
 
 describe('CandidatesRepository', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('createWithRelations calls prisma.candidate.create with nested relations', async () => {
-    const expected = { id: 'u1', ...candidateData, educations: [], workExperiences: [], cv: null };
+    const expected = {
+      id: 'u1',
+      ...candidateData,
+      educations: [],
+      workExperiences: [],
+      cv: null,
+    };
     mockPrismaCandidate.create.mockResolvedValue(expected);
-    const result = await repo.createWithRelations(candidateData, educationData, workExpData, cvData);
+    const result = await repo.createWithRelations(
+      candidateData,
+      educationData,
+      workExpData,
+      cvData,
+    );
     expect(mockPrismaCandidate.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
@@ -56,7 +95,8 @@ describe('CandidatesRepository', () => {
     mockPrismaCandidate.findMany.mockResolvedValue(rows);
     const result = await repo.findManyPaginated(10, 5);
     expect(mockPrismaCandidate.findMany).toHaveBeenCalledWith({
-      skip: 10, take: 5,
+      skip: 10,
+      take: 5,
       orderBy: { createdAt: 'desc' },
       include: { cv: true },
     });
@@ -71,7 +111,12 @@ describe('CandidatesRepository', () => {
   });
 
   it('findByIdWithCv calls findUnique with id and correct include', async () => {
-    const candidate = { id: 'u1', cv: null, educations: [], workExperiences: [] };
+    const candidate = {
+      id: 'u1',
+      cv: null,
+      educations: [],
+      workExperiences: [],
+    };
     mockPrismaCandidate.findUnique.mockResolvedValue(candidate);
     const result = await repo.findByIdWithCv('u1');
     expect(mockPrismaCandidate.findUnique).toHaveBeenCalledWith({
@@ -85,13 +130,17 @@ describe('CandidatesRepository', () => {
     const cv = { id: 'cv1', candidateId: 'u1' };
     mockPrismaCandidateCv.findUnique.mockResolvedValue(cv);
     const result = await repo.findCvByCandidateId('u1');
-    expect(mockPrismaCandidateCv.findUnique).toHaveBeenCalledWith({ where: { candidateId: 'u1' } });
+    expect(mockPrismaCandidateCv.findUnique).toHaveBeenCalledWith({
+      where: { candidateId: 'u1' },
+    });
     expect(result).toBe(cv);
   });
 
   it('deleteById calls prisma.candidate.delete with id', async () => {
     mockPrismaCandidate.delete.mockResolvedValue({});
     await repo.deleteById('u1');
-    expect(mockPrismaCandidate.delete).toHaveBeenCalledWith({ where: { id: 'u1' } });
+    expect(mockPrismaCandidate.delete).toHaveBeenCalledWith({
+      where: { id: 'u1' },
+    });
   });
 });

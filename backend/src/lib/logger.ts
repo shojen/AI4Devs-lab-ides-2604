@@ -9,7 +9,7 @@ function shouldLog(level: Level): boolean {
 
 export const logger = {
   error: (...args: unknown[]) => shouldLog('error') && console.error(...args),
-  warn:  (...args: unknown[]) => shouldLog('warn')  && console.warn(...args),
-  info:  (...args: unknown[]) => shouldLog('info')  && console.info(...args),
+  warn: (...args: unknown[]) => shouldLog('warn') && console.warn(...args),
+  info: (...args: unknown[]) => shouldLog('info') && console.info(...args),
   debug: (...args: unknown[]) => shouldLog('debug') && console.debug(...args),
 };

@@ -26,7 +26,9 @@ describe('cvUploadMiddleware (file-type error path)', () => {
   const fix = (n: string) => path.join(__dirname, '..', 'fixtures', n);
 
   it('forwards error to next when FileType.fromBuffer throws', async () => {
-    const res = await request(buildApp()).post('/upload').attach('cv', fix('sample.pdf'));
+    const res = await request(buildApp())
+      .post('/upload')
+      .attach('cv', fix('sample.pdf'));
     expect(res.status).toBe(500);
     expect(res.body.error.code).toBe('INTERNAL');
   });

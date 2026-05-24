@@ -1,24 +1,48 @@
-import { PrismaClient, Candidate, Education, WorkExperience, CandidateCv } from '@prisma/client';
+import {
+  PrismaClient,
+  Candidate,
+  Education,
+  WorkExperience,
+  CandidateCv,
+} from '@prisma/client';
 
 export interface CandidateData {
-  firstName: string; lastName: string; email: string;
-  phone: string | null; birthDate: Date | null; linkedinUrl: string | null; notes: string | null;
-  addressStreet: string | null; addressCity: string | null;
-  addressPostalCode: string | null; addressCountry: string | null;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string | null;
+  birthDate: Date | null;
+  linkedinUrl: string | null;
+  notes: string | null;
+  addressStreet: string | null;
+  addressCity: string | null;
+  addressPostalCode: string | null;
+  addressCountry: string | null;
 }
 export interface EducationData {
-  institution: string; degree: string; startDate: Date; endDate: Date | null;
+  institution: string;
+  degree: string;
+  startDate: Date;
+  endDate: Date | null;
 }
 export interface WorkExperienceData {
-  company: string; position: string; description: string | null;
-  startDate: Date; endDate: Date | null;
+  company: string;
+  position: string;
+  description: string | null;
+  startDate: Date;
+  endDate: Date | null;
 }
 export interface CvData {
-  originalName: string; storagePath: string; mimeType: string; sizeBytes: number;
+  originalName: string;
+  storagePath: string;
+  mimeType: string;
+  sizeBytes: number;
 }
 
 export type CandidateWithRelations = Candidate & {
-  educations: Education[]; workExperiences: WorkExperience[]; cv: CandidateCv | null;
+  educations: Education[];
+  workExperiences: WorkExperience[];
+  cv: CandidateCv | null;
 };
 
 export class CandidatesRepository {
@@ -41,15 +65,21 @@ export class CandidatesRepository {
     });
   }
 
-  findManyPaginated(skip: number, take: number): Promise<(Candidate & { cv: CandidateCv | null })[]> {
+  findManyPaginated(
+    skip: number,
+    take: number,
+  ): Promise<(Candidate & { cv: CandidateCv | null })[]> {
     return this.prisma.candidate.findMany({
-      skip, take,
+      skip,
+      take,
       orderBy: { createdAt: 'desc' },
       include: { cv: true },
     });
   }
 
-  count(): Promise<number> { return this.prisma.candidate.count(); }
+  count(): Promise<number> {
+    return this.prisma.candidate.count();
+  }
 
   findByIdWithCv(id: string): Promise<CandidateWithRelations | null> {
     return this.prisma.candidate.findUnique({
