@@ -1,0 +1,16 @@
+export const ES = {
+  addCandidate:   'Añadir candidato',
+  firstName:      'Nombre',
+  lastName:       'Apellido',
+  email:          'Email',
+  cv:             'CV (PDF o DOCX, máx 5 MB)',
+  save:           'Guardar',
+  delete:         'Borrar',
+  confirm:        'Borrar',
+  cancel:         'Cancelar',
+  deleted:        'Candidato eliminado',
+  emptyList:      'No hay candidatos aún',
+  cvTypeError:    'El CV debe ser PDF o DOCX',
+  cvSizeError:    'El CV no puede superar 5 MB',
+  emailTaken:     'Este email ya está registrado',
+};
