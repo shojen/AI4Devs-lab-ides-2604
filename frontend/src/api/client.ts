@@ -7,6 +7,9 @@ export class ApiError extends Error {
   ) {
     super(message);
     this.name = 'ApiError';
+    // Fix prototype chain for ES5 target — required for instanceof to work correctly
+    // when TypeScript compiles class extends Error to ES5.
+    Object.setPrototypeOf(this, new.target.prototype);
   }
 }
 
