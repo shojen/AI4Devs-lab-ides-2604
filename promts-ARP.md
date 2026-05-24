@@ -506,3 +506,21 @@ Ejecuté las 47 tareas del plan en modo subagent-driven (implementer + 2 revisor
 Total: 53 commits en `feat/add-candidate`, 47/47 tareas completas.
 
 - Actualizado `promts-ARP.md` (este archivo) con el turno 15.
+
+---
+
+## Prompt 16 (cierre de rama vía AskUserQuestion)
+
+```text
+Cerrar rama: "Dejar la rama como está"
+ESLint backend: "Sí, en esta rama"
+```
+
+### Respuesta 16
+
+- **Cierre de rama:** no hago push/merge/PR; `feat/add-candidate` queda lista para que el usuario decida el merge cuando quiera.
+- **Fix ESLint backend:** migré el backend de `.eslintrc.js` legacy (roto para TS bajo ESLint 9) a flat config con `typescript-eslint`. Resultado: `npx eslint src` → 0 errores (6 warnings benignos en tests), `tsc` + tests siguen verdes. Añadidos scripts `lint`/`lint:fix`. Commit `9824cf4`. Esto resuelve el único gap pendiente del DoD.
+
+Estado final: **47 tareas de la feature + fix de ESLint**, todo en `feat/add-candidate`. La feature "Añadir Candidato" está completa y ship-ready (revisión final holística con Opus).
+
+- Actualizado `promts-ARP.md` (este archivo) con el turno 16.
