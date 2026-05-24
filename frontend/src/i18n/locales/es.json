@@ -1,0 +1,44 @@
+{
+  "common": {
+    "add": "Añadir", "cancel": "Cancelar", "confirm": "Confirmar",
+    "delete": "Borrar", "save": "Guardar", "remove": "Quitar",
+    "loading": "Cargando…", "language": "Idioma", "dashboard": "Dashboard"
+  },
+  "validation": {
+    "required": "Campo obligatorio",
+    "emailInvalid": "Email no válido",
+    "emailTaken": "Este email ya está registrado",
+    "urlInvalid": "URL no válida",
+    "phoneInvalid": "Teléfono no válido",
+    "endBeforeStart": "La fecha de fin debe ser posterior a la de inicio"
+  },
+  "errors": {
+    "generic": "Ha ocurrido un error inesperado",
+    "network": "Error de conexión",
+    "cvTooLarge": "El CV no puede superar 5 MB",
+    "cvType": "El CV debe ser PDF o DOCX"
+  },
+  "candidates": {
+    "title": "Candidatos",
+    "addTitle": "Añadir candidato",
+    "addButton": "Añadir candidato",
+    "created": "Candidato \"{{name}}\" añadido correctamente",
+    "deleted": "Candidato eliminado",
+    "deleteTitle": "Borrar candidato",
+    "deleteWarning": "¿Seguro que quieres borrar este candidato? Esta acción no se puede deshacer.",
+    "fields": {
+      "firstName": "Nombre", "lastName": "Apellido", "email": "Email",
+      "phone": "Teléfono", "birthDate": "Fecha de nacimiento", "linkedinUrl": "LinkedIn",
+      "notes": "Notas internas",
+      "address": "Dirección", "street": "Calle", "city": "Ciudad",
+      "postalCode": "Código postal", "country": "País",
+      "education": "Educación", "institution": "Institución", "degree": "Título",
+      "workExperience": "Experiencia laboral", "company": "Empresa", "position": "Puesto",
+      "description": "Descripción", "startDate": "Fecha de inicio", "endDate": "Fecha de fin",
+      "cv": "CV (PDF o DOCX, máx 5 MB)"
+    },
+    "table": { "createdAt": "Creado", "actions": "Acciones", "downloadCv": "Descargar CV", "empty": "No hay candidatos aún" },
+    "addEducation": "Añadir educación", "addExperience": "Añadir experiencia"
+  },
+  "pagination": { "page": "Página", "of": "de", "previous": "Anterior", "next": "Siguiente" }
+}

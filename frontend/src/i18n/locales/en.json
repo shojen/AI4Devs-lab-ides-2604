@@ -1,0 +1,44 @@
+{
+  "common": {
+    "add": "Add", "cancel": "Cancel", "confirm": "Confirm",
+    "delete": "Delete", "save": "Save", "remove": "Remove",
+    "loading": "Loading…", "language": "Language", "dashboard": "Dashboard"
+  },
+  "validation": {
+    "required": "Required field",
+    "emailInvalid": "Invalid email",
+    "emailTaken": "This email is already registered",
+    "urlInvalid": "Invalid URL",
+    "phoneInvalid": "Invalid phone",
+    "endBeforeStart": "End date must be after start date"
+  },
+  "errors": {
+    "generic": "An unexpected error occurred",
+    "network": "Connection error",
+    "cvTooLarge": "CV cannot exceed 5 MB",
+    "cvType": "CV must be PDF or DOCX"
+  },
+  "candidates": {
+    "title": "Candidates",
+    "addTitle": "Add candidate",
+    "addButton": "Add candidate",
+    "created": "Candidate \"{{name}}\" added successfully",
+    "deleted": "Candidate deleted",
+    "deleteTitle": "Delete candidate",
+    "deleteWarning": "Are you sure you want to delete this candidate? This action cannot be undone.",
+    "fields": {
+      "firstName": "First name", "lastName": "Last name", "email": "Email",
+      "phone": "Phone", "birthDate": "Date of birth", "linkedinUrl": "LinkedIn",
+      "notes": "Internal notes",
+      "address": "Address", "street": "Street", "city": "City",
+      "postalCode": "Postal code", "country": "Country",
+      "education": "Education", "institution": "Institution", "degree": "Degree",
+      "workExperience": "Work experience", "company": "Company", "position": "Position",
+      "description": "Description", "startDate": "Start date", "endDate": "End date",
+      "cv": "CV (PDF or DOCX, max 5 MB)"
+    },
+    "table": { "createdAt": "Created", "actions": "Actions", "downloadCv": "Download CV", "empty": "No candidates yet" },
+    "addEducation": "Add education", "addExperience": "Add experience"
+  },
+  "pagination": { "page": "Page", "of": "of", "previous": "Previous", "next": "Next" }
+}
