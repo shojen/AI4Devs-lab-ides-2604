@@ -41,3 +41,54 @@ test('happy path: add candidate, see in list, delete', async ({ page }) => {
   await expect(page.getByRole('status').filter({ hasText: ES.deleted })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'ana.garcia@example.com' })).toHaveCount(0);
 });
+
+test('validation: email invalid + firstName empty shows inline errors', async ({ page }) => {
+  await page.goto('/candidates/new');
+  await page.getByLabel(ES.email, { exact: false }).first().fill('not-email');
+  await page.getByLabel(ES.cv).setInputFiles(FIX('sample-cv.pdf'));
+  // leave firstName empty, submit
+  await page.getByRole('button', { name: ES.save }).click();
+  // zod validation shows inline errors with role=alert; at least one appears
+  await expect(page.getByRole('alert').first()).toBeVisible();
+  // we stay on the form (no redirect)
+  await expect(page).toHaveURL(/\/candidates\/new$/);
+});
+
+test('validation: duplicate email shows inline error', async ({ page, request }) => {
+  // pre-create a candidate via the API directly (faster + isolates server-side check)
+  const buffer = require('fs').readFileSync(FIX('sample-cv.pdf'));
+  await request.post('http://localhost:3010/api/v1/candidates', {
+    multipart: {
+      candidate: JSON.stringify({ firstName: 'Dup', lastName: 'Licate', email: 'dup@example.com', educations: [], workExperiences: [] }),
+      cv: { name: 'cv.pdf', mimeType: 'application/pdf', buffer },
+    },
+  });
+  // now try to create the same email via the UI
+  await page.goto('/candidates/new');
+  await page.getByLabel(ES.firstName, { exact: false }).first().fill('Otra');
+  await page.getByLabel(ES.lastName).first().fill('Persona');
+  await page.getByLabel(ES.email, { exact: false }).first().fill('dup@example.com');
+  await page.getByLabel(ES.cv).setInputFiles(FIX('sample-cv.pdf'));
+  await page.getByRole('button', { name: ES.save }).click();
+  await expect(page.getByText(ES.emailTaken)).toBeVisible();
+});
+
+test('CV upload: too large file shows client error', async ({ page }) => {
+  await page.goto('/candidates/new');
+  await page.getByLabel(ES.cv).setInputFiles(FIX('too-large.pdf'));
+  // client-side validation in CvUploadField rejects >5MB before submit
+  await expect(page.getByText(ES.cvSizeError)).toBeVisible();
+});
+
+test('CV upload: disguised EXE rejected by server (415)', async ({ request }) => {
+  // client validation passes (.pdf extension) but server rejects by magic bytes.
+  // Verify server behavior directly via API request.
+  const buffer = require('fs').readFileSync(FIX('disguised.pdf'));
+  const r = await request.post('http://localhost:3010/api/v1/candidates', {
+    multipart: {
+      candidate: JSON.stringify({ firstName: 'Ana', lastName: 'García', email: 'fake@example.com', educations: [], workExperiences: [] }),
+      cv: { name: 'cv.pdf', mimeType: 'application/pdf', buffer },
+    },
+  });
+  expect(r.status()).toBe(415);
+});
