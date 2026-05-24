@@ -1,0 +1,201 @@
+openapi: 3.0.3
+info:
+  title: LTI ATS API
+  version: 0.1.0
+  description: "Add Candidate feature endpoints (v1)."
+servers:
+  - url: http://localhost:3010/api/v1
+security: []
+paths:
+  /candidates:
+    post:
+      summary: Create a candidate with CV
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [candidate, cv]
+              properties:
+                candidate: { type: string, description: "JSON-serialized CandidateCreateInput" }
+                cv:        { type: string, format: binary, description: "PDF or DOCX, max 5 MB" }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  candidate: { $ref: '#/components/schemas/CandidateView' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+    get:
+      summary: List candidates (paginated)
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: pageSize
+          schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:      { type: array, items: { $ref: '#/components/schemas/CandidateListItem' } }
+                  total:      { type: integer }
+                  page:       { type: integer }
+                  pageSize:   { type: integer }
+                  totalPages: { type: integer }
+        '400': { $ref: '#/components/responses/ValidationError' }
+  /candidates/{id}:
+    delete:
+      summary: Delete a candidate
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '204': { description: No content }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /candidates/{id}/cv:
+    get:
+      summary: Download the candidate's CV
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Streamed file
+          content:
+            application/pdf: { schema: { type: string, format: binary } }
+            application/vnd.openxmlformats-officedocument.wordprocessingml.document:
+              schema: { type: string, format: binary }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  parameters:
+    IdParam:
+      in: path
+      name: id
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    ValidationError:
+      description: Validation failed
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } }
+    NotFound:
+      description: Not found
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } }
+    Conflict:
+      description: Email already exists
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } }
+    PayloadTooLarge:
+      description: CV file too large
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } }
+    UnsupportedMediaType:
+      description: CV file type not allowed
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } }
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:    { type: string }
+            message: { type: string }
+            details: {}
+    CandidateCreateInput:
+      type: object
+      required: [firstName, lastName, email]
+      properties:
+        firstName:    { type: string, minLength: 1, maxLength: 100 }
+        lastName:     { type: string, minLength: 1, maxLength: 100 }
+        email:        { type: string, format: email, maxLength: 255 }
+        phone:        { type: string, nullable: true }
+        birthDate:    { type: string, format: date, nullable: true }
+        linkedinUrl:  { type: string, format: uri, nullable: true }
+        notes:        { type: string, nullable: true, maxLength: 5000 }
+        address:
+          nullable: true
+          type: object
+          properties:
+            street:     { type: string, nullable: true }
+            city:       { type: string, nullable: true }
+            postalCode: { type: string, nullable: true }
+            country:    { type: string, nullable: true }
+        educations:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/EducationInput' }
+        workExperiences:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/WorkExperienceInput' }
+    EducationInput:
+      type: object
+      required: [institution, degree, startDate]
+      properties:
+        institution: { type: string }
+        degree:      { type: string }
+        startDate:   { type: string, format: date }
+        endDate:     { type: string, format: date, nullable: true }
+    WorkExperienceInput:
+      type: object
+      required: [company, position, startDate]
+      properties:
+        company:     { type: string }
+        position:    { type: string }
+        description: { type: string, nullable: true }
+        startDate:   { type: string, format: date }
+        endDate:     { type: string, format: date, nullable: true }
+    CandidateView:
+      type: object
+      properties:
+        id:          { type: string, format: uuid }
+        firstName:   { type: string }
+        lastName:    { type: string }
+        email:       { type: string }
+        phone:       { type: string, nullable: true }
+        birthDate:   { type: string, nullable: true }
+        linkedinUrl: { type: string, nullable: true }
+        notes:       { type: string, nullable: true }
+        address:     { type: object, nullable: true }
+        educations:      { type: array, items: { type: object } }
+        workExperiences: { type: array, items: { type: object } }
+        cv:
+          nullable: true
+          type: object
+          properties:
+            id:           { type: string }
+            originalName: { type: string }
+            mimeType:     { type: string }
+            sizeBytes:    { type: integer }
+            uploadedAt:   { type: string }
+            downloadUrl:  { type: string }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+    CandidateListItem:
+      type: object
+      properties:
+        id:        { type: string, format: uuid }
+        firstName: { type: string }
+        lastName:  { type: string }
+        email:     { type: string }
+        phone:     { type: string, nullable: true }
+        createdAt: { type: string }
+        cv:
+          nullable: true
+          type: object
+          properties:
+            originalName: { type: string }
+            downloadUrl:  { type: string }
